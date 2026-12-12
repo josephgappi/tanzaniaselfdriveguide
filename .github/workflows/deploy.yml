@@ -42,7 +42,57 @@ jobs:
           print("DNS CHECK SUCCESSFUL")
           PY
 
-      # STEP 2: Inspect FTP root
+      # STEP 2: Test FTP network connection
+      - name: Test FTP Network Connection
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import socket
+          import time
+
+          host = os.environ["FTP_SERVER"].strip()
+
+          connected = False
+
+          for attempt in range(1, 4):
+              print(f"\nConnection attempt {attempt}/3")
+
+              try:
+                  with socket.create_connection(
+                      (host, 21),
+                      timeout=30
+                  ) as sock:
+
+                      sock.settimeout(15)
+
+                      response = sock.recv(1024).decode(
+                          errors="replace"
+                      )
+
+                      print("TCP CONNECTION SUCCESSFUL")
+                      print("FTP server greeting:", response)
+
+                      connected = True
+                      break
+
+              except Exception as error:
+                  print("Connection failed:", repr(error))
+
+                  if attempt < 3:
+                      print("Retrying in 10 seconds...")
+                      time.sleep(10)
+
+          if not connected:
+              raise SystemExit(
+                  "FTP CONNECTION FAILED: Port 21 is unreachable."
+              )
+
+          print("\nFTP NETWORK TEST SUCCESSFUL")
+          PY
+
+      # STEP 3: Inspect FTP root
       - name: Inspect FTP Root Directories
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
@@ -54,17 +104,20 @@ jobs:
           from ftplib import FTP_TLS
 
           ftp = FTP_TLS()
+
           ftp.connect(
               os.environ["FTP_SERVER"],
               21,
-              timeout=30
+              timeout=60
           )
 
           ftp.auth()
+
           ftp.login(
               os.environ["FTP_USERNAME"],
               os.environ["FTP_PASSWORD"]
           )
+
           ftp.prot_p()
 
           print("FTP CONNECTION SUCCESSFUL")
@@ -80,7 +133,7 @@ jobs:
           ftp.quit()
           PY
 
-      # STEP 3: Inspect all possible directory paths
+      # STEP 4: Inspect all possible directory paths
       - name: Inspect FTP Directory Access
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
@@ -96,7 +149,7 @@ jobs:
           ftp.connect(
               os.environ["FTP_SERVER"],
               21,
-              timeout=30
+              timeout=60
           )
 
           ftp.auth()
@@ -149,10 +202,10 @@ jobs:
 
           ftp.quit()
 
-          print("\nFTP DIRECTORY DIAGNOSTIC COMPLETED")
+          print("\nFTP DIRECTORY ACCESS DIAGNOSTIC COMPLETED")
           PY
 
-      # STEP 4: Confirm current deployment directory contents
+      # STEP 5: Inspect current deployment directory
       - name: Inspect Current Deployment Directory
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
@@ -168,7 +221,7 @@ jobs:
           ftp.connect(
               os.environ["FTP_SERVER"],
               21,
-              timeout=30
+              timeout=60
           )
 
           ftp.auth()
@@ -183,7 +236,11 @@ jobs:
           try:
               ftp.cwd("/public_html")
 
-              print("CURRENT DEPLOYMENT DIRECTORY:", ftp.pwd())
+              print(
+                  "CURRENT DEPLOYMENT DIRECTORY:",
+                  ftp.pwd()
+              )
+
               print("\nDirectory contents:")
 
               for name, facts in ftp.mlsd():
@@ -192,15 +249,21 @@ jobs:
                   )
 
           except Exception as error:
-              print("Could not inspect /public_html:", error)
+              print(
+                  "Could not inspect /public_html:",
+                  error
+              )
 
           ftp.quit()
           PY
 
-      # STEP 5: Deployment intentionally disabled
+      # STEP 6: Deployment intentionally disabled
       - name: Deployment Status
         run: |
+          echo "========================================"
           echo "DIAGNOSTIC MODE ONLY"
+          echo "========================================"
           echo "No website files have been uploaded."
           echo "No existing website files have been deleted."
+          echo "FTP directory investigation is ongoing."
           echo "Waiting to identify the correct document root."
