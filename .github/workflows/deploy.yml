@@ -433,7 +433,7 @@ jobs:
 
           # First run is a preview only.
           # Change to false after reviewing the deployment.
-          dry-run: true
+          dry-run: false
 
           # Do not upload unnecessary development files.
           exclude: |
