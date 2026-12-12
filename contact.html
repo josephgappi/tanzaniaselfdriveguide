@@ -12,6 +12,48 @@
 
   <meta name="author" content="Tanzania Self Drive Guide">
 
+  <meta name="robots" content="index, follow, max-image-preview:large">
+
+  <link rel="canonical" href="https://tanzaniaselfdriveguide.com/contact">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Contact Tanzania Self Drive Guide">
+  <meta property="og:description" content="Get in touch with questions about Tanzania self-drive safaris, routes, 4x4 rental, camping and national parks.">
+  <meta property="og:url" content="https://tanzaniaselfdriveguide.com/contact">
+  <meta property="og:site_name" content="Tanzania Self Drive Guide">
+  <meta property="og:image" content="https://tanzaniaselfdriveguide.com/images/contact-tanzania-self-drive.jpg">
+  <meta property="og:image:alt" content="Tanzania self-drive travel contact">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Contact Tanzania Self Drive Guide">
+  <meta name="twitter:description" content="Questions about self-driving in Tanzania? Send a message to Tanzania Self Drive Guide.">
+  <meta name="twitter:image" content="https://tanzaniaselfdriveguide.com/images/contact-tanzania-self-drive.jpg">
+
+  <link rel="icon" href="images/favicon.png" type="image/png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://tanzaniaselfdriveguide.com/contact#webpage",
+        "url": "https://tanzaniaselfdriveguide.com/contact",
+        "name": "Contact Tanzania Self Drive Guide",
+        "description": "Contact page for Tanzania self-drive travel questions.",
+        "isPartOf": { "@id": "https://tanzaniaselfdriveguide.com/#website" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://tanzaniaselfdriveguide.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Contact", "item": "https://tanzaniaselfdriveguide.com/contact" }
+        ]
+      }
+    ]
+  }
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -341,6 +383,28 @@
 
     .submit-btn:hover {
       background: var(--ochre-dark);
+    }
+
+    .form-status {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      background: #e8f4ea;
+      color: var(--forest);
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .form-note {
@@ -692,19 +756,19 @@
   <header>
     <div class="nav-container">
 
-      <a href="index.html" class="logo">
+      <a href="/" class="logo">
         <img src="images/ts-logo.png" alt="Tanzania Self Drive Guide logo">
         <span>Tanzania Self Drive Guide</span>
       </a>
 
       <nav class="nav-links">
-        <a href="start-here.html">Start Here</a>
-        <a href="driving-in-tanzania.html">Driving</a>
-        <a href="tanzania-self-drive-routes.html">Routes</a>
-        <a href="national-parks.html">National Parks</a>
-        <a href="tanzania-self-drive-car-rental.html">Car Rental</a>
-        <a href="tanzania-self-drive-resources.html">Resources</a>
-        <a href="contact.html" class="active nav-cta">Contact</a>
+        <a href="/start-here">Start Here</a>
+        <a href="/driving-in-tanzania">Driving</a>
+        <a href="/tanzania-self-drive-routes">Routes</a>
+        <a href="/national-parks">National Parks</a>
+        <a href="/tanzania-self-drive-car-rental">Car Rental</a>
+        <a href="/tanzania-self-drive-resources">Resources</a>
+        <a href="/contact" class="active nav-cta">Contact</a>
       </nav>
 
     </div>
@@ -728,6 +792,8 @@
         Get in touch and we will point you toward the information
         or resources that may help with your trip.
       </p>
+
+      <p id="form-status" class="form-status" hidden role="status" aria-live="polite"></p>
 
     </div>
 
@@ -820,7 +886,12 @@
         </p>
 
 
-        <form action="contact.php" method="POST">
+        <form action="/contact.php" method="POST">
+
+          <div class="visually-hidden" aria-hidden="true">
+            <label for="website">Website</label>
+            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+          </div>
 
           <div class="form-group">
 
@@ -983,29 +1054,29 @@
           <ul>
 
             <li>
-              <a href="start-here.html">Start Here</a>
+              <a href="/start-here">Start Here</a>
             </li>
 
             <li>
-              <a href="driving-in-tanzania.html">
+              <a href="/driving-in-tanzania">
                 Driving in Tanzania
               </a>
             </li>
 
             <li>
-              <a href="national-parks.html">
+              <a href="/national-parks">
                 National Parks
               </a>
             </li>
 
             <li>
-              <a href="tanzania-self-drive-routes.html">
+              <a href="/tanzania-self-drive-routes">
                 Self-Drive Routes
               </a>
             </li>
 
             <li>
-              <a href="tanzania-self-drive-road-conditions.html">
+              <a href="/tanzania-self-drive-road-conditions">
                 Road Conditions
               </a>
             </li>
@@ -1024,37 +1095,37 @@
           <ul>
 
             <li>
-              <a href="tanzania-self-drive-itineraries.html">
+              <a href="/tanzania-self-drive-itineraries">
                 Itineraries
               </a>
             </li>
 
             <li>
-              <a href="tanzania-self-drive-costs.html">
+              <a href="tanzania-self-drive-cost">
                 Costs
               </a>
             </li>
 
             <li>
-              <a href="4x4-self-drive-tanzania.html">
+              <a href="/4x4-self-drive-tanzania">
                 4x4 Guide
               </a>
             </li>
 
             <li>
-              <a href="tanzania-self-drive-camping.html">
+              <a href="/tanzania-self-drive-camping">
                 Camping
               </a>
             </li>
 
             <li>
-              <a href="tanzania-self-drive-car-rental.html">
+              <a href="/tanzania-self-drive-car-rental">
                 Car Rental
               </a>
             </li>
 
             <li>
-              <a href="tanzania-self-drive-checklist.html">
+              <a href="/tanzania-self-drive-checklist">
                 Checklist
               </a>
             </li>
@@ -1146,13 +1217,13 @@
 
         <div class="footer-bottom-links">
 
-          <a href="index.html">Home</a>
+          <a href="/">Home</a>
 
-          <a href="tanzania-self-drive-resources.html">
+          <a href="/tanzania-self-drive-resources">
             Resources
           </a>
 
-          <a href="contact.html">
+          <a href="/contact">
             Contact
           </a>
 
@@ -1163,6 +1234,21 @@
     </div>
 
   </footer>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var el = document.getElementById("form-status");
+      if (!el) return;
+      if (params.get("sent") === "1") {
+        el.hidden = false;
+        el.textContent = "Thank you — your message was sent. We will reply using the email you provided.";
+      } else if (params.get("error") === "1") {
+        el.hidden = false;
+        el.textContent = "Sorry — we could not send your message. Check your details and try again, or email info@tanzaniaselfdriveguide.com directly.";
+      }
+    })();
+  </script>
 
 </body>
 </html>

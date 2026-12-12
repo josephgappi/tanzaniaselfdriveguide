@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+
+Disallow: /tanzania-self-drive-safar-guide.html
+Disallow: /tanzania-self-drive-safar-guide
+Disallow: /privacy-policy.html
+Disallow: /privacy-policy
+Disallow: /tanzania-self-drive-intinerary.html
+Disallow: /tanzania-self-drive-intinerary
+
+Sitemap: https://tanzaniaselfdriveguide.com/sitemap.xml

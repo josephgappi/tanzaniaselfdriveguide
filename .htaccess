@@ -1,0 +1,76 @@
+# Tanzania Self Drive Guide — canonical URLs, HTTPS, and clean paths
+# Add new rules at the bottom; do not remove host-specific PHP/cPanel blocks if merged on server.
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Force HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # Prefer bare domain (https://tanzaniaselfdriveguide.com/)
+  RewriteCond %{HTTP_HOST} ^www\.tanzaniaselfdriveguide\.com$ [NC]
+  RewriteRule ^ https://tanzaniaselfdriveguide.com%{REQUEST_URI} [R=301,L]
+
+  # Strip trailing slash (keep slash on homepage only)
+  RewriteCond %{REQUEST_URI} !^/$
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+  # Legacy homepage filenames
+  RewriteRule ^index\.html?$ / [R=301,L,NC]
+  RewriteRule ^Index\.html?$ / [R=301,L,NC]
+
+  # Duplicate / typo / legacy slug redirects (before generic .html strip)
+  RewriteRule ^tanzania-self-drive-costs(\.html)?$ /tanzania-self-drive-cost [R=301,L,NC]
+  RewriteRule ^privacy-policy(\.html)?$ /privacy [R=301,L,NC]
+  RewriteRule ^tanzania-self-drive-safar-guide(\.html)?$ / [R=301,L,NC]
+  RewriteRule ^tanzania-self-drive-intinerary(\.html)?$ /tanzania-self-drive-itineraries [R=301,L,NC]
+  RewriteRule ^Start-here\.html?$ /start-here [R=301,L,NC]
+
+  # Permanent redirect: visible .html URLs → extensionless
+  RewriteCond %{THE_REQUEST} \s/+([^\s?]+)\.html[\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L]
+
+  # Extensionless URLs → physical .html files (when file exists)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+?)/?$ $1.html [L]
+</IfModule>
+
+DirectoryIndex index.html
+
+ErrorDocument 404 /404.html
+
+# Block sensitive paths from direct web access
+<IfModule mod_authz_core.c>
+  <FilesMatch "^(\.htaccess|\.env|deploy\.yml)$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+  <FilesMatch "^(\.htaccess|\.env|deploy\.yml)$">
+    Order allow,deny
+    Deny from all
+  </FilesMatch>
+</IfModule>
+
+# Compression
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# Browser caching for static assets
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 6 months"
+  ExpiresByType image/png "access plus 6 months"
+  ExpiresByType image/webp "access plus 6 months"
+  ExpiresByType image/gif "access plus 6 months"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresDefault "access plus 1 week"
+</IfModule>
