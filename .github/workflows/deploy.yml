@@ -40,7 +40,8 @@ jobs:
           PY
 
       # NEW STEP: Check the actual FTP starting directory
-      - name: Diagnose FTP Directory
+
+      - name: Inspect FTP Root Directories
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
@@ -53,29 +54,21 @@ jobs:
           ftp = FTP_TLS()
           ftp.connect(os.environ["FTP_SERVER"], 21, timeout=30)
           ftp.auth()
-
           ftp.login(
               os.environ["FTP_USERNAME"],
               os.environ["FTP_PASSWORD"]
           )
-
           ftp.prot_p()
 
-          print("FTP initial directory:", ftp.pwd())
+          print("Current directory:", ftp.pwd())
+          print("\nDirectories and files visible at FTP root:")
 
-          for i in range(1, 4):
-              try:
-                  ftp.cwd("..")
-                  print(
-                      f"Directory after going up {i} time(s):",
-                      ftp.pwd()
-                  )
-              except Exception as e:
-                  print(f"Cannot go up {i} time(s):", e)
-                  break
+          for name, facts in ftp.mlsd():
+              print(f"{facts.get('type', 'unknown'):12} {name}")
 
           ftp.quit()
           PY
+
 
       - name: Upload Website to Namecheap
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
