@@ -49,7 +49,9 @@ jobs:
           port: 21
           timeout: 130000
           local-dir: ./
-          server-dir: /public_html/
+          # server-dir: /public_html/
+          server-dir: ../../public_html/
+          dry-run: true
           exclude: |
             **/.git*
             **/.git*/**
