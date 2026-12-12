@@ -1,4 +1,273 @@
 
+# name: Deploy Website to Namecheap
+
+# on:
+#   push:
+#     branches:
+#       - main
+
+#   workflow_dispatch:
+
+# jobs:
+#   deploy:
+#     name: Diagnose Namecheap FTP Directories
+#     runs-on: ubuntu-latest
+
+#     steps:
+#       - name: Checkout Repository
+#         uses: actions/checkout@v4
+
+#       # STEP 1: Verify FTP server DNS
+#       - name: Verify FTP Server DNS
+#         env:
+#           FTP_SERVER: ${{ secrets.FTP_SERVER }}
+#         run: |
+#           python3 - <<'PY'
+#           import os
+#           import socket
+
+#           host = os.environ["FTP_SERVER"].strip()
+
+#           print("FTP hostname:", host)
+
+#           results = socket.getaddrinfo(
+#               host,
+#               21,
+#               type=socket.SOCK_STREAM
+#           )
+
+#           for result in results:
+#               print("Resolved IP:", result[4][0])
+
+#           print("DNS CHECK SUCCESSFUL")
+#           PY
+
+#       # STEP 2: Test FTP network connection
+#       - name: Test FTP Network Connection
+#         env:
+#           FTP_SERVER: ${{ secrets.FTP_SERVER }}
+#         run: |
+#           python3 - <<'PY'
+#           import os
+#           import socket
+#           import time
+
+#           host = os.environ["FTP_SERVER"].strip()
+
+#           connected = False
+
+#           for attempt in range(1, 4):
+#               print(f"\nConnection attempt {attempt}/3")
+
+#               try:
+#                   with socket.create_connection(
+#                       (host, 21),
+#                       timeout=30
+#                   ) as sock:
+
+#                       sock.settimeout(15)
+
+#                       response = sock.recv(1024).decode(
+#                           errors="replace"
+#                       )
+
+#                       print("TCP CONNECTION SUCCESSFUL")
+#                       print("FTP server greeting:", response)
+
+#                       connected = True
+#                       break
+
+#               except Exception as error:
+#                   print("Connection failed:", repr(error))
+
+#                   if attempt < 3:
+#                       print("Retrying in 10 seconds...")
+#                       time.sleep(10)
+
+#           if not connected:
+#               raise SystemExit(
+#                   "FTP CONNECTION FAILED: Port 21 is unreachable."
+#               )
+
+#           print("\nFTP NETWORK TEST SUCCESSFUL")
+#           PY
+
+#       # STEP 3: Inspect FTP root
+#       - name: Inspect FTP Root Directories
+#         env:
+#           FTP_SERVER: ${{ secrets.FTP_SERVER }}
+#           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+#           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+#         run: |
+#           python3 - <<'PY'
+#           import os
+#           from ftplib import FTP_TLS
+
+#           ftp = FTP_TLS()
+
+#           ftp.connect(
+#               os.environ["FTP_SERVER"],
+#               21,
+#               timeout=60
+#           )
+
+#           ftp.auth()
+
+#           ftp.login(
+#               os.environ["FTP_USERNAME"],
+#               os.environ["FTP_PASSWORD"]
+#           )
+
+#           ftp.prot_p()
+
+#           print("FTP CONNECTION SUCCESSFUL")
+#           print("Current directory:", ftp.pwd())
+
+#           print("\nDirectories and files visible at FTP root:")
+
+#           for name, facts in ftp.mlsd():
+#               print(
+#                   f"{facts.get('type', 'unknown'):12} {name}"
+#               )
+
+#           ftp.quit()
+#           PY
+
+#       # STEP 4: Inspect all possible directory paths
+#       - name: Inspect FTP Directory Access
+#         env:
+#           FTP_SERVER: ${{ secrets.FTP_SERVER }}
+#           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+#           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+#         run: |
+#           python3 - <<'PY'
+#           import os
+#           from ftplib import FTP_TLS
+
+#           ftp = FTP_TLS()
+
+#           ftp.connect(
+#               os.environ["FTP_SERVER"],
+#               21,
+#               timeout=60
+#           )
+
+#           ftp.auth()
+
+#           ftp.login(
+#               os.environ["FTP_USERNAME"],
+#               os.environ["FTP_PASSWORD"]
+#           )
+
+#           ftp.prot_p()
+
+#           paths = [
+#               "/",
+#               "/public_html",
+#               "/tanzaniaselfdriveguide.com",
+#               "/tanzaniaselfdriveguide.com/user",
+#               "/tanzaniaselfdriveguide.com/user/public_html",
+#               "/../public_html",
+#               "/../../public_html"
+#           ]
+
+#           print("\nFTP DIRECTORY ACCESS DIAGNOSTIC")
+#           print("Initial directory:", ftp.pwd())
+
+#           for path in paths:
+
+#               print("\n" + "=" * 60)
+#               print("CHECKING:", path)
+#               print("=" * 60)
+
+#               try:
+#                   ftp.cwd("/")
+#                   ftp.cwd(path)
+
+#                   print("ACCESSIBLE:", ftp.pwd())
+#                   print("\nDirectory contents:")
+
+#                   entries = list(ftp.mlsd())
+
+#                   if not entries:
+#                       print("Directory is empty.")
+
+#                   for name, facts in entries:
+#                       print(
+#                           f"{facts.get('type', 'unknown'):12} {name}"
+#                       )
+
+#               except Exception as error:
+#                   print("NOT ACCESSIBLE:", error)
+
+#           ftp.quit()
+
+#           print("\nFTP DIRECTORY ACCESS DIAGNOSTIC COMPLETED")
+#           PY
+
+#       # STEP 5: Inspect current deployment directory
+#       - name: Inspect Current Deployment Directory
+#         env:
+#           FTP_SERVER: ${{ secrets.FTP_SERVER }}
+#           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+#           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+#         run: |
+#           python3 - <<'PY'
+#           import os
+#           from ftplib import FTP_TLS
+
+#           ftp = FTP_TLS()
+
+#           ftp.connect(
+#               os.environ["FTP_SERVER"],
+#               21,
+#               timeout=60
+#           )
+
+#           ftp.auth()
+
+#           ftp.login(
+#               os.environ["FTP_USERNAME"],
+#               os.environ["FTP_PASSWORD"]
+#           )
+
+#           ftp.prot_p()
+
+#           try:
+#               ftp.cwd("/public_html")
+
+#               print(
+#                   "CURRENT DEPLOYMENT DIRECTORY:",
+#                   ftp.pwd()
+#               )
+
+#               print("\nDirectory contents:")
+
+#               for name, facts in ftp.mlsd():
+#                   print(
+#                       f"{facts.get('type', 'unknown'):12} {name}"
+#                   )
+
+#           except Exception as error:
+#               print(
+#                   "Could not inspect /public_html:",
+#                   error
+#               )
+
+#           ftp.quit()
+#           PY
+
+#       # STEP 6: Deployment intentionally disabled
+#       - name: Deployment Status
+#         run: |
+#           echo "========================================"
+#           echo "DIAGNOSTIC MODE ONLY"
+#           echo "========================================"
+#           echo "No website files have been uploaded."
+#           echo "No existing website files have been deleted."
+#           echo "FTP directory investigation is ongoing."
+#           echo "Waiting to identify the correct document root."
+
 name: Deploy Website to Namecheap
 
 on:
@@ -10,14 +279,32 @@ on:
 
 jobs:
   deploy:
-    name: Diagnose Namecheap FTP Directories
+    name: Deploy Website to Namecheap
     runs-on: ubuntu-latest
 
     steps:
+      # STEP 1: Download repository files
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # STEP 1: Verify FTP server DNS
+      # STEP 2: Verify website files
+      - name: Verify Website Files
+        run: |
+          echo "Checking website files..."
+
+          if [ ! -f "index.html" ] && [ ! -f "Index.html" ]; then
+            echo "ERROR: Homepage file not found!"
+            exit 1
+          fi
+
+          echo "Homepage file found."
+
+          echo "Total repository files:"
+          find . -type f \
+            ! -path "./.git/*" \
+            ! -path "./.github/*" | wc -l
+
+      # STEP 3: Verify FTP server DNS
       - name: Verify FTP Server DNS
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
@@ -42,58 +329,36 @@ jobs:
           print("DNS CHECK SUCCESSFUL")
           PY
 
-      # STEP 2: Test FTP network connection
-      - name: Test FTP Network Connection
+      # STEP 4: Test FTP connection
+      - name: Test FTP Connection
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
         run: |
           python3 - <<'PY'
           import os
           import socket
-          import time
 
           host = os.environ["FTP_SERVER"].strip()
 
-          connected = False
+          with socket.create_connection(
+              (host, 21),
+              timeout=30
+          ) as sock:
 
-          for attempt in range(1, 4):
-              print(f"\nConnection attempt {attempt}/3")
+              sock.settimeout(15)
 
-              try:
-                  with socket.create_connection(
-                      (host, 21),
-                      timeout=30
-                  ) as sock:
-
-                      sock.settimeout(15)
-
-                      response = sock.recv(1024).decode(
-                          errors="replace"
-                      )
-
-                      print("TCP CONNECTION SUCCESSFUL")
-                      print("FTP server greeting:", response)
-
-                      connected = True
-                      break
-
-              except Exception as error:
-                  print("Connection failed:", repr(error))
-
-                  if attempt < 3:
-                      print("Retrying in 10 seconds...")
-                      time.sleep(10)
-
-          if not connected:
-              raise SystemExit(
-                  "FTP CONNECTION FAILED: Port 21 is unreachable."
+              response = sock.recv(1024).decode(
+                  errors="replace"
               )
 
-          print("\nFTP NETWORK TEST SUCCESSFUL")
+              print("TCP CONNECTION SUCCESSFUL")
+              print(response)
+
+          print("FTP NETWORK TEST SUCCESSFUL")
           PY
 
-      # STEP 3: Inspect FTP root
-      - name: Inspect FTP Root Directories
+      # STEP 5: Verify new FTP account and root directory
+      - name: Verify FTP Account and Deployment Directory
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
@@ -120,150 +385,65 @@ jobs:
 
           ftp.prot_p()
 
-          print("FTP CONNECTION SUCCESSFUL")
-          print("Current directory:", ftp.pwd())
+          print("FTP LOGIN SUCCESSFUL")
+          print("FTP ROOT:", ftp.pwd())
 
-          print("\nDirectories and files visible at FTP root:")
+          entries = list(ftp.mlsd())
 
-          for name, facts in ftp.mlsd():
+          print("\nFiles in deployment directory:")
+
+          for name, facts in entries:
               print(
                   f"{facts.get('type', 'unknown'):12} {name}"
               )
 
-          ftp.quit()
-          PY
+          names = {
+              name.lower()
+              for name, facts in entries
+              if facts.get("type") == "file"
+          }
 
-      # STEP 4: Inspect all possible directory paths
-      - name: Inspect FTP Directory Access
-        env:
-          FTP_SERVER: ${{ secrets.FTP_SERVER }}
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-        run: |
-          python3 - <<'PY'
-          import os
-          from ftplib import FTP_TLS
-
-          ftp = FTP_TLS()
-
-          ftp.connect(
-              os.environ["FTP_SERVER"],
-              21,
-              timeout=60
-          )
-
-          ftp.auth()
-
-          ftp.login(
-              os.environ["FTP_USERNAME"],
-              os.environ["FTP_PASSWORD"]
-          )
-
-          ftp.prot_p()
-
-          paths = [
-              "/",
-              "/public_html",
-              "/tanzaniaselfdriveguide.com",
-              "/tanzaniaselfdriveguide.com/user",
-              "/tanzaniaselfdriveguide.com/user/public_html",
-              "/../public_html",
-              "/../../public_html"
-          ]
-
-          print("\nFTP DIRECTORY ACCESS DIAGNOSTIC")
-          print("Initial directory:", ftp.pwd())
-
-          for path in paths:
-
-              print("\n" + "=" * 60)
-              print("CHECKING:", path)
-              print("=" * 60)
-
-              try:
-                  ftp.cwd("/")
-                  ftp.cwd(path)
-
-                  print("ACCESSIBLE:", ftp.pwd())
-                  print("\nDirectory contents:")
-
-                  entries = list(ftp.mlsd())
-
-                  if not entries:
-                      print("Directory is empty.")
-
-                  for name, facts in entries:
-                      print(
-                          f"{facts.get('type', 'unknown'):12} {name}"
-                      )
-
-              except Exception as error:
-                  print("NOT ACCESSIBLE:", error)
-
-          ftp.quit()
-
-          print("\nFTP DIRECTORY ACCESS DIAGNOSTIC COMPLETED")
-          PY
-
-      # STEP 5: Inspect current deployment directory
-      - name: Inspect Current Deployment Directory
-        env:
-          FTP_SERVER: ${{ secrets.FTP_SERVER }}
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-        run: |
-          python3 - <<'PY'
-          import os
-          from ftplib import FTP_TLS
-
-          ftp = FTP_TLS()
-
-          ftp.connect(
-              os.environ["FTP_SERVER"],
-              21,
-              timeout=60
-          )
-
-          ftp.auth()
-
-          ftp.login(
-              os.environ["FTP_USERNAME"],
-              os.environ["FTP_PASSWORD"]
-          )
-
-          ftp.prot_p()
-
-          try:
-              ftp.cwd("/public_html")
-
-              print(
-                  "CURRENT DEPLOYMENT DIRECTORY:",
-                  ftp.pwd()
+          if "index.html" not in names:
+              raise SystemExit(
+                  "WARNING: index.html is not visible in FTP root. "
+                  "Check the deployment directory before uploading."
               )
 
-              print("\nDirectory contents:")
-
-              for name, facts in ftp.mlsd():
-                  print(
-                      f"{facts.get('type', 'unknown'):12} {name}"
-                  )
-
-          except Exception as error:
-              print(
-                  "Could not inspect /public_html:",
-                  error
-              )
+          print("\nFTP DIRECTORY VERIFICATION SUCCESSFUL")
 
           ftp.quit()
           PY
 
-      # STEP 6: Deployment intentionally disabled
-      - name: Deployment Status
-        run: |
-          echo "========================================"
-          echo "DIAGNOSTIC MODE ONLY"
-          echo "========================================"
-          echo "No website files have been uploaded."
-          echo "No existing website files have been deleted."
-          echo "FTP directory investigation is ongoing."
-          echo "Waiting to identify the correct document root."
+      # STEP 6: Deploy website using FTPS
+      - name: Deploy Website to Namecheap
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+
+          protocol: ftps
+          port: 21
+
+          timeout: 130000
+
+          local-dir: ./
+          server-dir: ./
+
+          # First run is a preview only.
+          # Change to false after reviewing the deployment.
+          dry-run: true
+
+          # Do not upload unnecessary development files.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/node_modules/**
+            **/.env
+            **/.env.*
+            **/README.md
+            **/.vscode/**
+            **/Thumbs.db
+            **/desktop.ini
